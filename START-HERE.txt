@@ -1,0 +1,190 @@
+TOMATO CHAT   /   WINDOWS QUICK START
+====================================
+
+1. Install Python 3.12 with the Windows Python launcher. Extract the full ZIP
+   into a fresh folder. Close previous Tomato servers. Double-click
+   Start-Tomato.bat inside the tomato folder. The first run needs internet
+   access to install the dependencies in a local .venv.
+
+2. Choose 1 for a local simulation without API keys or 2 for real inference.
+   For 2, paste Gemini and Groq keys into the launcher when prompted. Key entry
+   is hidden. Use synthetic data and check your providers' quotas and billing.
+   Keep this window open. Use Ctrl+C here to stop the server.
+
+3. Copy the session admin key from the launcher. The dashboard opens in your
+   default browser. If needed, open http://127.0.0.1:8080 manually. Paste the
+   admin key in the header and click Connect. Check the mode in the header.
+
+4. Under Teams & keys click Create team. Save the returned tm_ key privately.
+   It is automatically selected for Chat. To use an existing team, paste its
+   tm_ key into Chat instead. Never enter provider keys in the dashboard.
+   After a page reload the team key must be entered again.
+
+5. Click Chat. Select Gemini, Groq or Auto. Type a question and press Enter.
+   Shift+Enter adds a line. Stream reply shows incoming text and bypasses the
+   cache. The displayed provider is the one that answered. Look for Fallback
+   if the first choice failed. Expand Trace IDs and compare with Overview.
+   Simulation often repeats your prompt. Only live mode generates real answers.
+
+6. Choose Refund Agent, select order 101 or 102 and click Run refund agent.
+   The agent checks the order and can issue a mock refund for eligible orders.
+   Order 101 can be refunded once per team. Order 102 is expired. No real
+   payments occur. The state shown above the reply comes from the mock database.
+
+7. To compare providers, ask the same question in separate modes. To test cache,
+   turn streaming off. Choose Auto, click New chat and ask "Delivery fee?".
+   Click New chat again and ask "Shipping price?". Expect a cache hit after
+   a successful direct first answer on the same team. For an offline fallback
+   test, select Gemini and send just 429. Groq should answer with Fallback.
+
+To edit a team click its row. Use Copy key immediately after issuing a key.
+The Chat selector can reuse keys issued in this tab. Lost keys can be revoked
+by their short identifier. Keep Shadow % at zero until testing it deliberately.
+
+New chat clears only the selected thread. History remains in tab memory, with
+the last ten exchanges sent for context. Switching team keys or reloading clears
+all threads. Traces omit chat text. Mock orders, budgets and traces persist.
+The Windows launcher separates dashboard-demo.db (demo) from tomato.db (live).
+It disables evaluation hooks. Ports 8080 and 8081 must be free, plus 8082 in demo.
+For optional developer commands below, stop the dashboard launcher first.
+The original command-line demo and live launchers are still supported.
+
+TOMATO   /   GEMINI + GROQ   /   WINDOWS 10 & 11
+================================================
+
+Use a fresh folder. Keep your previous installation and its database separate.
+No GPU, OpenAI account, Docker or external database is required.
+
+1. INSTALL ONCE
+Install Python 3.12 from https://www.python.org/downloads/windows/ if needed.
+Extract the whole ZIP. Open the tomato folder containing main.py in File Explorer.
+Type powershell in the address bar and press Enter. Run these lines one by one.
+
+py -3.12 --version
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe encoder_setup.py
+
+The commands use the environment directly. No activation or execution policy changes are needed.
+
+2. TRY THE OFFLINE TOUR FIRST
+Close other Tomato servers. Run this command.
+
+.\.venv\Scripts\python.exe verify.py --guided
+
+Open http://127.0.0.1:8080 in a browser. Enter local as the admin key and click
+Connect. Observe the dashboard without editing it during the tour. Return to
+PowerShell and press Enter at each prompt. The dashboard refreshes every 5 seconds.
+
+ 1  Invalid key, blocked topic, exhausted budgets and request limits.
+    HTTP 401, 403 and 429 are expected for these deliberately rejected requests.
+ 2  Sample sensitive data becomes [EMAIL], [PHONE], [PAN] and [AADHAAR].
+ 3  Delivery fee? then Shipping price? should give MISS then HIT. Another
+    team and a negated question must miss. Gemini failure routes to Groq.
+ 4  Invalid JSON gets one repair attempt. Look for {"ok":true}.
+ 5  Both simulated providers stream tool_calls and [DONE].
+ 6  Orders 101, 102 and 101 again show refunded, expired and refunded.
+    Match the returned trace IDs against Overview > Recent traces.
+ 7  Prompts & evaluations shows two versions and four comparison rows.
+    The simulator deliberately produces scores 0,0,1,1. Version 2 is live.
+ 8  Watch provider recovery after HTTP 429, 500 and timeout scenarios.
+ 9  Concurrent holds prevent overspending. Expired cache entries miss.
+10  Five A/B requests appear under assigned providers in Overview.
+11  Wait for Integration checks passed and the 50-stream results.
+    Inspect the dashboard before pressing Enter to close the test server.
+
+The tour uses a temporary database and no provider quota. For a single unattended
+run use verify.py without --guided. The optional check_adapters.py also uses only
+loopback HTTP fixtures. Run one program at a time. Keep load tests offline.
+
+3. GET TWO KEYS
+Gemini    https://aistudio.google.com/apikey
+Groq      https://console.groq.com/keys
+
+Confirm free-tier access and limits in both accounts. A key does not guarantee
+free usage. Use synthetic data only. Do not put keys in chat, code or screenshots.
+The gateway calculates illustrative INR estimates, separate from provider bills.
+
+4. START LIVE MODE IN POWERSHELL WINDOW A
+Wait for the tour to finish. Run this command in the same project directory.
+
+.\.venv\Scripts\python.exe start_live.py
+
+Paste your Gemini key, press Enter, then paste your Groq key and press Enter.
+Input is hidden. The launcher disables simulation and public test hooks, binds
+to loopback and prints a fresh dashboard admin key. Keep this window running.
+If a key is wrong, stop with Ctrl+C and restart the launcher.
+The launcher does not write provider credentials to disk.
+
+5. CREATE A TEAM
+Open http://127.0.0.1:8080 and click Connect with the new admin key.
+Confirm the heading shows Live. In Teams & keys keep the defaults and click
+Create team once. Copy the api_key starting with tm_ and note the team ID.
+The admin key opens the dashboard. The tm_ key is for chat and agent tests.
+If you lose the team key, enter your team ID and click New key.
+Live teams, mock orders and traces persist in tomato.db.
+
+6. CONFIRM BOTH PROVIDERS IN POWERSHELL WINDOW B
+Open a second PowerShell in the same folder. If you used the older project,
+clear any old team key in this window first.
+
+Remove-Item Env:TEAM_KEY -ErrorAction SilentlyContinue
+.\.venv\Scripts\python.exe live_check.py
+
+Paste the tm_ key when prompted. Expect four PASS lines for Gemini chat,
+Gemini stream, Groq chat and Groq stream. Each line includes token usage
+and a trace ID. Fallback or simulated answers do not count. These checks use
+four real requests when successful. Retries can use more quota.
+
+To retry just one provider after fixing a problem, use one of these commands.
+
+.\.venv\Scripts\python.exe live_check.py --provider gemini
+.\.venv\Scripts\python.exe live_check.py --provider groq
+
+7. ASK QUESTIONS AND RUN THE REFUND AGENT
+Each command prompts for the tm_ key. Space requests out if quota is limited.
+
+.\.venv\Scripts\python.exe chat.py gemini "Explain machine learning in one sentence."
+.\.venv\Scripts\python.exe chat.py groq "Explain machine learning in one sentence."
+.\.venv\Scripts\python.exe chat.py auto "Delivery fee?"
+.\.venv\Scripts\python.exe chat.py auto "Shipping price?"
+.\.venv\Scripts\python.exe agent.py 101
+.\.venv\Scripts\python.exe agent.py 102
+
+chat.py displays the actual provider and cache status. The FAQ pair should
+give MISS then HIT on a fresh team if the first request succeeds directly.
+Order 101 is eligible. Order 102 is expired. Only mock records change.
+In Overview check the provider, token count, status, estimated spend and trace ID.
+An agent request may use several model calls. Wait for your quotas to reset
+between tests if necessary. No real payments are made.
+
+8. OPTIONAL LIVE PROMPT EVALUATION
+In Prompts & evaluations enter your actual team ID and name support.
+Save these two templates separately with Save new version.
+  Label {{case}}
+  Classify {{case}} as approve if damaged, otherwise deny. Reply with one label.
+Keep the default dataset and versions [1,2]. Compare on both models uses eight
+calls before retries. Review errors, accuracy, latency and estimated cost.
+Promote version 2 to make it live. Actual accuracy depends on the models.
+Use the offline tour to test chaos injection and heavy traffic safely.
+
+9. STOP AND RESTART
+Press Ctrl+C in window A. To resume repeat step 4 and use the fresh admin key.
+Keep the existing tm_ key if using the same database. The team key is never
+the Gemini key, Groq key or admin key.
+
+TROUBLESHOOTING
+* Port busy or WinError 10048. Close the previous server with Ctrl+C.
+* 401. Confirm the correct type of key. The server window prints upstream
+  status codes without keys. A provider 401 or 403 may require a new key.
+* 429. Check local team limits or the provider quota. Wait for the reset.
+* Fallback or 503. Inspect window A. A timed-out provider may be skipped for
+  15 seconds. Verify network access, account permissions and model availability.
+* Model unavailable. Current defaults are gemini-3.1-flash-lite and
+  qwen/qwen3.8-27b. If your account lists different available chat models,
+  choose models with streaming and tool support. Set only the needed override
+  in window A before starting the launcher, substituting the actual model ID.
+  $env:GEMINI_MODEL = "your-google-model-id"
+  $env:GROQ_MODEL = "your-groq-model-id"
+* Test hooks are deliberately disabled by start_live.py. Use verify.py --guided
+  for test hooks or see README.md for manual operator configuration.

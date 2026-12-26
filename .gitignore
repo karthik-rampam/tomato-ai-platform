@@ -1,0 +1,11 @@
+.env*
+*.db*
+__pycache__/
+.venv/
+.ruff_cache/
+*.log
+
+encoder/
+
+gateway_backup.py
+gateway_v2.py

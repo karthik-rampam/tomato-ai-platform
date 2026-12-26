@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Tomato • Operations</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f6f2;
+      color: #232922;
+      font: 14px system-ui;
+    }
+    header,
+    main {
+      max-width: 1270px;
+      margin: auto;
+      padding: 24px 4%;
+    }
+    header,
+    nav,
+    form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #ddd;
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    strong:before {
+      content: "";
+      display: inline-block;
+      background: #ed4434;
+      border-radius: 48%;
+      width: 21px;
+      height: 20px;
+      margin-right: 9px;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1px;
+    }
+    small,
+    label,
+    th {
+      color: #59645b;
+      font-weight: 500;
+    }
+    article,
+    .panel {
+      background: white;
+      border: 1px solid #dedfd9;
+      border-radius: 14px;
+      padding: 20px;
+      overflow: auto;
+      margin-bottom: 18px;
+    }
+    #stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    b {
+      display: block;
+      font-size: 25px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+    input,
+    button,
+    select,
+    textarea {
+      border: 1px solid #cdd1ca;
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+      font: inherit;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+      background: #263d34;
+      color: white;
+      border: none;
+    }
+    button:hover,
+    button.active {
+      background: #ce3826;
+    }
+    nav button {
+      background: transparent;
+      color: #354036;
+    }
+    nav button:hover {
+      color: white;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font: 13px monospace;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      white-space: nowrap;
+    }
+    tr:hover {
+      background: #f7f8f3;
+    }
+    textarea {
+      width: 100%;
+      font: 14px monospace;
+    }
+    label input,
+    label select {
+      display: block;
+      margin-top: 6px;
+      width: 150px;
+    }
+    form {
+      align-items: end;
+      margin: 12px 0;
+    }
+    output {
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #a72d20;
+      margin: 14px 0;
+    }
+    span {
+      color: #59645b;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    nav button.active {
+      color: #fff;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .light,
+    #routes button {
+      color: #354036;
+      background: #eef1eb;
+    }
+    .light:hover,
+    #routes button:hover {
+      background: #dce6dd;
+    }
+    #routes {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    #routes button[aria-pressed="true"] {
+      background: #263d34;
+      color: white;
+    }
+    .chatPanel {
+      padding: clamp(12px, 2vw, 25px);
+    }
+    #hint {
+      font-size: 13px;
+      color: #526358;
+    }
+    #conversation {
+      height: clamp(255px, 40vh, 515px);
+      overflow: auto;
+      padding: 12px 0;
+      margin-bottom: 16px;
+      border-block: 1px solid #e3e7e2;
+      scrollbar-gutter: stable;
+    }
+    #conversation .empty {
+      max-width: 480px;
+      margin: 55px auto;
+      text-align: center;
+      line-height: 1.6;
+      color: #58665d;
+    }
+    #conversation .empty h2 {
+      color: #212d26;
+    }
+    .turn {
+      width: fit-content;
+      max-width: 88%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin: 8px 0 12px;
+      background: #f2f4ef;
+      overflow-wrap: anywhere;
+    }
+    .turn.mine {
+      background: #254639;
+      color: #fff;
+      margin-left: auto;
+    }
+    .turn p {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      margin: 5px 0;
+      font-size: 15px;
+    }
+    .turn small {
+      display: block;
+      line-height: 1.6;
+    }
+    .turn.mine small {
+      color: #d4e7da;
+    }
+    .turn summary {
+      cursor: pointer;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    #question {
+      font: inherit;
+      width: 100%;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    #streamChat {
+      display: inline;
+      width: auto;
+      margin: 0 5px 0 0;
+    }
+    #order {
+      width: 200px;
+    }
+    #chatError {
+      color: #a72d20;
+      margin-top: 8px;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    @media (max-width: 600px) {
+      #teamKey {
+        width: 100%;
+      }
+      .bar small {
+        display: none;
+      }
+      #routes button {
+        padding: 8px;
+        font-size: 12px;
+      }
+      .turn {
+        max-width: 98%;
+      }
+      header,
+      main {
+        padding: 14px 3%;
+      }
+    }
+
+    body {
+      background: #f4f6f3;
+    }
+    header {
+      background: #fff;
+      border-radius: 0 0 20px 20px;
+    }
+    nav {
+      gap: 6px;
+    }
+    nav button {
+      font-weight: 600;
+    }
+    #stats article:first-child {
+      background: #173d34;
+      color: white;
+    }
+    #stats article:first-child small {
+      color: #d6eae0;
+    }
+    .line {
+      display: grid;
+      grid-template-columns: 85px 1fr 85px;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0;
+    }
+    progress {
+      accent-color: #247360;
+      width: 100%;
+    }
+    .plots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+      gap: 16px;
+    }
+    .plots h2 {
+      margin: 0 0 12px;
+    }
+    .bold {
+      font-weight: 700;
+      color: inherit;
+    }
+    pre,
+    code {
+      background: #e3e9e4;
+      padding: 3px;
+      border-radius: 4px;
+    }
+    pre {
+      white-space: pre-wrap;
+      padding: 12px;
+    }
+    #configs button {
+      margin: 3px;
+      padding: 8px;
+    }
+    #issued input {
+      width: min(420px, 95%);
+    }
+    #traceFilter {
+      margin-bottom: 10px;
+      width: min(400px, 100%);
+    }
+    #issued[hidden] {
+      display: none;
+    }
+  </style>
+  <header>
+    <strong>Tomato</strong><span id="mode">Platform operations</span
+    ><input
+      id="secret"
+      type="password"
+      placeholder="Admin key"
+      aria-label="Admin key"
+    /><button onclick="refresh()">Connect</button>
+  </header>
+  <main>
+    <nav></nav>
+    <output id="note">Enter your admin key to load the dashboard.</output>
+    <section>
+      <h1>Overview</h1>
+      <p>
+        Latest 10,000 requests · latency in milliseconds · cache hits among
+        eligible requests
+      </p>
+      <div id="stats"></div>
+      <p>
+        INR figures use configured token rates. Actual free-tier charges can be
+        zero.
+      </p>
+      <div class="plots">
+        <div class="panel">
+          <h2>Provider requests · latest 100 traces</h2>
+          <div id="volume"></div>
+        </div>
+        <div class="panel">
+          <h2>Estimated spend · lifetime ₹</h2>
+          <div id="spendPlot"></div>
+        </div>
+      </div>
+      <h2>Estimated team spend · lifetime</h2>
+      <div class="panel" id="spend"></div>
+      <h2>A/B traffic by assigned provider</h2>
+      <div class="panel" id="arms"></div>
+      <h2>Recent traces</h2>
+      <input
+        id="traceFilter"
+        aria-label="Search traces"
+        placeholder="Filter recent traces by ID, provider or status"
+      />
+      <div class="panel" id="traces"></div>
+    </section>
+    <section hidden>
+      <h1>Teams & keys</h1>
+      <div class="panel">
+        <div id="issued" class="bar" hidden>
+          <label id="issuedFor"></label
+          ><input
+            id="issuedText"
+            aria-label="Issued key"
+            autocomplete="off"
+            type="password"
+            readonly
+          /><button id="revealKey">Show / hide</button
+          ><button id="copyKey">Copy key</button>
+        </div>
+        <p>
+          Click a team row to edit. Key IDs below identify credentials for
+          revocation. Only newly issued keys are available to copy.
+        </p>
+        <p>
+          Shadow % sends a sample of eligible messages to the second provider
+          and uses extra budget and quota. Set 0 to disable.
+        </p>
+        <form id="teams">
+          <label
+            >Shadow %<input
+              type="number"
+              name="shadow_pct"
+              value="0"
+              min="0"
+              max="100"
+          /></label>
+          <label
+            >Team ID<input
+              name="team"
+              type="number"
+              placeholder="For updates" /></label
+          ><label>RPM<input name="rpm" type="number" value="120" /></label
+          ><label
+            >Budget ₹<input
+              name="budget_inr"
+              type="number"
+              value="100"
+              step="any" /></label
+          ><label
+            >Token limit<input
+              name="token_budget"
+              type="number"
+              value="1000000" /></label
+          ><label
+            >Policy<select name="policy">
+              <option>cheapest</option>
+              <option>fastest</option>
+              <option>quality</option>
+              <option>ab</option>
+            </select></label
+          ><label
+            >Blocked topics<input
+              name="blocked_topics"
+              placeholder="Comma separated" /></label
+          ><label
+            >Cache TTL (s)<input name="ttl" type="number" value="300" /></label
+          ><label
+            >Similarity<input
+              name="threshold"
+              type="number"
+              step=".01"
+              value=".95" /></label
+          ><label
+            >Route policies<input name="routes" value='{"refund":"quality"}'
+          /></label>
+          <button value="team">Create team</button
+          ><button value="update">Save settings</button
+          ><button value="key">New key</button>
+        </form>
+        <form id="keys">
+          <input name="team" placeholder="Team ID" required /><input
+            type="password"
+            name="api_key"
+            placeholder="Key to revoke"
+            required
+          /><button value="revoke">Revoke</button>
+        </form>
+      </div>
+      <div class="panel" id="configs"></div>
+    </section>
+    <section hidden>
+      <h1>Prompts & evaluations</h1>
+      <div class="panel">
+        <form id="prompts">
+          <label>Team<input type="number" name="team" value="1" /></label
+          ><label>Prompt name<input name="name" value="support" /></label
+          ><label
+            >Version to promote<input type="number" name="version" value="2"
+          /></label>
+          <textarea name="body" rows="3">
+Classify {{case}} as approve if damaged, otherwise deny. Reply with one label.</textarea
+          ><button value="prompt">Save new version</button
+          ><button value="promote">Promote</button>
+          <textarea name="dataset" rows="4">
+[{"variables":{"case":"damaged"},"expected":"approve"},
+ {"variables":{"case":"late"},"expected":"deny"}]</textarea
+          ><label>Versions<input name="versions" value="[1,2]" /></label
+          ><button value="run">Compare on both models</button>
+        </form>
+      </div>
+      <h2>Registry · live = 1</h2>
+      <div id="registry" class="panel"></div>
+      <h2>Evaluation jobs</h2>
+      <div id="jobs"></div>
+    </section>
+    <section hidden id="chatTab">
+      <div class="bar">
+        <h1>Chat</h1>
+        <button id="resetChat" class="light">New chat</button>
+      </div>
+      <div class="panel chatPanel">
+        <div class="bar tools">
+          <div id="routes" role="group" aria-label="Chat mode">
+            <button data-route="auto">Auto</button>
+            <button data-route="gemini">Gemini</button>
+            <button data-route="groq">Groq</button>
+            <button data-route="refund">Refund Agent</button>
+          </div>
+          <select id="chatTeam" aria-label="Session team">
+            <option value="">Manual key</option></select
+          ><input
+            id="teamKey"
+            aria-label="Team API key"
+            type="password"
+            placeholder="Team key · tm_…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <p id="hint"></p>
+        <div id="conversation" role="log" aria-live="polite"></div>
+        <div id="composer">
+          <textarea
+            id="question"
+            aria-label="Message"
+            maxlength="16000"
+            rows="3"
+            placeholder="Ask a question…"
+          ></textarea>
+          <div class="bar">
+            <label><input id="streamChat" type="checkbox" /> Stream reply</label
+            ><small>Enter to send · Shift + Enter for a new line</small
+            ><button id="sendChat">Send ↑</button>
+          </div>
+        </div>
+        <div id="orderPanel" hidden>
+          <div class="bar">
+            <label
+              >Mock order
+              <select id="order">
+                <option value="101">101 · Eligible initially</option>
+                <option value="102">102 · Expired</option>
+              </select></label
+            ><button id="sendRefund">Run refund agent</button>
+          </div>
+        </div>
+        <div id="chatError" role="alert"></div>
+      </div>
+      <small
+        >Use a Tomato team key from Teams &amp; keys. Chat history stays in this
+        tab until you reload or change keys. Traces and mock order states
+        persist.</small
+      >
+    </section>
+    <section hidden>
+      <h1>Cache &amp; guardrails</h1>
+      <h2>MiniLM · latest 10,000 traces</h2>
+      <p>
+        Saved tokens are estimated from the cached answer’s original request.
+      </p>
+      <div id="cacheReport" class="panel"></div>
+      <h2>Guardrail events</h2>
+      <div id="guardReport" class="panel"></div>
+      <h2>Provider settings</h2>
+      <div id="modelReport" class="panel"></div>
+    </section>
+    <section hidden>
+      <h1>Shadow traffic</h1>
+      <p>
+        Set Shadow % under Teams &amp; keys. New, uncached single-turn text
+        prompts can be sent to both providers. Only the primary answer is
+        returned. Match compares normalized text, not accuracy. Times are in
+        milliseconds and amounts are estimated INR.
+      </p>
+      <div class="panel" id="shadowReport"></div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      el = (tag, s) => {
+        const x = document.createElement(tag);
+        x.textContent = s;
+        return x;
+      };
+    for (const [i, name] of [
+      "Overview",
+      "Teams & keys",
+      "Prompts & evaluations",
+      "Chat",
+      "Cache & guardrails",
+      "Shadow traffic",
+    ].entries()) {
+      let btn = el("button", name);
+      document.querySelector("nav").append(btn);
+      btn.onclick = () => {
+        if (name === "Chat") $("note").textContent = "";
+        document
+          .querySelectorAll("section")
+          .forEach((s, j) => (s.hidden = i !== j));
+        document
+          .querySelectorAll("nav button")
+          .forEach((b) => b.classList.toggle("active", btn === b));
+      };
+      if (!i) btn.click();
+    }
+    function table(id, items, cols) {
+      const host = $(id);
+      host.replaceChildren();
+      if (!items.length) {
+        host.textContent = "No records yet";
+        return;
+      }
+      const keys = cols || Object.keys(items[0]),
+        t = el("table", ""),
+        head = t.insertRow();
+      keys.forEach((k) => head.append(el("th", k)));
+      for (const item of items) {
+        const row = t.insertRow();
+        keys.forEach((k) =>
+          row.append(
+            el(
+              "td",
+              typeof item[k] === "number"
+                ? +item[k].toFixed(6)
+                : String(item[k] ?? "—"),
+            ),
+          ),
+        );
+      }
+      host.append(t);
+    }
+    async function api(path = "", data) {
+      const r = await fetch("/admin" + path, {
+        method: data ? "POST" : "GET",
+        headers: {
+          Authorization: "Bearer " + $("secret").value,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+      const result = await r.json();
+      if (!r.ok) throw Error(result.error.message);
+      return result;
+    }
+    let timer;
+    async function refresh(auto = false) {
+      clearTimeout(timer);
+      try {
+        const d = await api();
+        if (!auto) $("note").textContent = "";
+        $("mode").textContent = d.demo
+          ? "Local simulation"
+          : "Live · Gemini + Groq";
+        $("stats").replaceChildren(
+          ...Object.entries(d.metrics).map(([k, v]) => {
+            const a = el("article", "");
+            a.append(
+              el("small", k.replace("_pct", " %").toUpperCase()),
+              el("b", v),
+            );
+            return a;
+          }),
+        );
+        table("spend", d.teams, ["id", "tokens", "spent", "key_count"]);
+        analytics(d);
+        table(
+          "arms",
+          Object.entries(d.arms).map(([provider, m]) => ({ provider, ...m })),
+        );
+        table("registry", d.prompts);
+        $("jobs").replaceChildren();
+        for (const j of d.jobs) {
+          const a = el(
+              "article",
+              "Job " + j.id + " · team " + j.team + " · " + j.status,
+            ),
+            box = el("div", "");
+          box.id = "job" + j.id;
+          a.append(box);
+          $("jobs").append(a);
+          table(box.id, JSON.parse(j.result || "[]"));
+        }
+        timer = setTimeout(() => refresh(true), 5000);
+      } catch (e) {
+        $("note").textContent = e.message;
+      }
+    }
+    document.querySelectorAll("form").forEach(
+      (f) =>
+        (f.onsubmit = async (e) => {
+          e.preventDefault();
+          try {
+            const action = e.submitter.value,
+              a = Object.fromEntries(new FormData(f));
+            for (const k of Object.keys(a)) {
+              if (k === "blocked_topics")
+                a[k] = a[k]
+                  .split(",")
+                  .map((x) => x.trim())
+                  .filter(Boolean);
+              else if (["routes", "versions", "dataset"].includes(k))
+                a[k] = JSON.parse(a[k]);
+              else if (!["name", "body", "policy", "api_key"].includes(k))
+                a[k] = Number(a[k]);
+            }
+            const r = await api("/" + action, a);
+            if (r.api_key) issued(r.team || a.team, r.api_key);
+            else {
+              if (action === "revoke") forgetTeam(a.team);
+              $("note").textContent = JSON.stringify(r);
+            }
+            await refresh(true);
+          } catch (err) {
+            $("note").textContent = err.message;
+          }
+        }),
+    );
+    const histories = { auto: [], gemini: [], groq: [], refund: [] };
+    const labels = {
+      auto: "Auto",
+      gemini: "Gemini",
+      groq: "Groq",
+      refund: "Refund Agent",
+    };
+    let route = "auto",
+      busy = false;
+    function setTeamKey(key) {
+      $("teamKey").value = key;
+      for (const k of Object.keys(histories)) histories[k] = [];
+      $("question").value = "";
+      renderChat();
+    }
+    function renderChat() {
+      const log = $("conversation"),
+        refund = route === "refund";
+      $("chatError").textContent = "";
+      $("composer").hidden = refund;
+      $("orderPanel").hidden = !refund;
+      $("hint").textContent = refund
+        ? "Runs the team’s refund policy against mock orders. No money moves."
+        : (route === "auto"
+            ? "Your team’s routing policy selects a provider."
+            : "Requests " +
+              labels[route] +
+              " first. A fallback is marked in the reply.") +
+          " Streaming bypasses the cache.";
+      document
+        .querySelectorAll("[data-route]")
+        .forEach((b) =>
+          b.setAttribute("aria-pressed", String(b.dataset.route === route)),
+        );
+      log.replaceChildren();
+      if (!histories[route].length) {
+        const box = el("div", "");
+        box.className = "empty";
+        box.append(
+          el(
+            "h2",
+            refund
+              ? "Check a mock refund"
+              : "Start a conversation with " + labels[route],
+          ),
+        );
+        box.append(
+          el(
+            "p",
+            refund
+              ? "Choose order 101 or 102 below. The agent checks eligibility before it can issue a mock refund."
+              : "Each mode has its own conversation. Start a new chat to test a single prompt or compare cache hits.",
+          ),
+        );
+        if (!refund)
+          for (const s of [
+            "Explain machine learning in one sentence.",
+            "Delivery fee?",
+          ]) {
+            const b = el("button", s);
+            b.className = "light";
+            b.style.margin = "4px";
+            b.onclick = () => {
+              $("question").value = s;
+              $("question").focus();
+            };
+            box.append(b);
+          }
+        log.append(box);
+      }
+      for (const m of histories[route]) {
+        const bubble = el("div", "");
+        bubble.className = "turn" + (m.role === "user" ? " mine" : "");
+        bubble.append(
+          el("small", m.title || "You"),
+          m.role === "assistant" ? formatReply(m.content) : el("p", m.content),
+        );
+        if (m.info) bubble.append(el("small", m.info));
+        if (m.ids?.length) {
+          const d = el("details", "");
+          d.append(el("summary", "Trace IDs · " + m.ids.length));
+          for (const id of m.ids) d.append(el("small", id));
+          bubble.append(d);
+        }
+        log.append(bubble);
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+    function lock(on) {
+      busy = on;
+      document
+        .querySelectorAll(
+          "#chatTab button,#chatTab input,#chatTab select,#question,form button",
+        )
+        .forEach((b) => (b.disabled = on));
+    }
+    async function readReply(r, item) {
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "",
+        doneFlag = false,
+        usage;
+      while (true) {
+        const next = await reader.read();
+        if (next.done) break;
+        buf += next.value;
+        const lines = buf.split("\n");
+        buf = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (payload === "[DONE]") {
+            doneFlag = true;
+            continue;
+          }
+          const part = JSON.parse(payload);
+          if (part.error) throw Error("Stream interrupted. Try again.");
+          usage = part.usage || part.x_groq?.usage || usage;
+          const text = part.choices?.[0]?.delta?.content;
+          if (text) {
+            item.content += text;
+            $("conversation").lastChild.querySelector("p").textContent =
+              item.content;
+            $("conversation").scrollTop = $("conversation").scrollHeight;
+          }
+        }
+      }
+      if (!doneFlag) throw Error("Stream interrupted. Try again.");
+      return usage?.total_tokens;
+    }
+    async function send() {
+      if (busy) return;
+      const key = $("teamKey").value.trim(),
+        refund = route === "refund",
+        order = Number($("order").value);
+      const q = refund
+        ? "Please refund mock order " + order + "."
+        : $("question").value.trim();
+      if (!key.startsWith("tm_")) {
+        $("chatError").textContent =
+          "Enter a Tomato team key (tm_…) or create one under Teams & keys.";
+        $("teamKey").focus();
+        return;
+      }
+      if (!q) {
+        $("question").focus();
+        return;
+      }
+      const history = histories[route],
+        stream = !refund && $("streamChat").checked;
+      const body = refund
+        ? { order_id: order }
+        : {
+            model: route,
+            stream,
+            messages: [
+              ...history
+                .slice(-20)
+                .map(({ role, content }) => ({ role, content })),
+              { role: "user", content: q },
+            ],
+          };
+      const item = {
+        role: "assistant",
+        title: labels[route],
+        content: "Working…",
+      };
+      history.push({ role: "user", content: q }, item);
+      $("question").value = "";
+      renderChat();
+      lock(true);
+      const start = performance.now();
+      try {
+        const r = await fetch(refund ? "/api/refund" : "/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + key,
+          },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          const hint = {
+            401: "Check your Tomato team key.",
+            403: "This topic is blocked.",
+            429:
+              err.error?.message === "rate_limit"
+                ? "Request limit reached. Wait a minute."
+                : "Check the team token and INR budgets.",
+            503: "Providers unavailable. Check keys, quotas and model access.",
+          }[r.status];
+          throw Error(
+            "HTTP " +
+              r.status +
+              " · " +
+              (hint || err.error?.message || "Request failed"),
+          );
+        }
+        const h = (k) => r.headers.get("X-Tomato-" + k);
+        let tokens, fallback, cache;
+        if (refund) {
+          const data = await r.json();
+          item.content =
+            "Order " + order + " · " + data.state + "\n" + (data.answer || "");
+          item.title =
+            "Refund Agent · " +
+            data.providers.map((p) => labels[p] || p).join(" → ");
+          item.ids = data.traces;
+          tokens = data.tokens;
+          fallback = data.fallback;
+        } else {
+          item.title = labels[h("Provider")] || h("Provider");
+          item.ids = [r.headers.get("X-Request-ID")];
+          fallback = h("Fallback") === "true";
+          cache = stream ? "Cache bypassed" : "Cache " + h("Cache");
+          if (stream) {
+            item.content = "";
+            tokens = await readReply(r, item);
+          } else {
+            const data = await r.json();
+            item.content = data.choices[0].message.content;
+            tokens = data.usage.total_tokens;
+          }
+          if (!item.content)
+            throw Error("The model returned no text. Try a shorter request.");
+        }
+        item.info = [
+          h("Mode") === "demo" ? "Simulation" : "Live",
+          fallback ? "Fallback" : null,
+          cache,
+          tokens + " tokens",
+          Math.round(performance.now() - start) + " ms",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        renderChat();
+      } catch (e) {
+        history.splice(-2);
+        renderChat();
+        if (!refund) $("question").value = q;
+        $("chatError").textContent = e.message;
+      } finally {
+        lock(false);
+        if (!refund) $("question").focus();
+      }
+    }
+    $("teamKey").oninput = () => {
+      $("chatTeam").value = "";
+      setTeamKey($("teamKey").value);
+    };
+    $("resetChat").onclick = () => {
+      histories[route] = [];
+      $("question").value = "";
+      renderChat();
+    };
+    document.querySelectorAll("[data-route]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          route = b.dataset.route;
+          renderChat();
+        }),
+    );
+    $("sendChat").onclick = $("sendRefund").onclick = send;
+    $("question").onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        send();
+      }
+    };
+    renderChat();
+    const vault = new Map();
+    let latest, lastIssued;
+    function selectTeam(t) {
+      const f = $("teams"),
+        cfg = JSON.parse(t.config);
+      f.elements.team.value = t.id;
+      for (const name of [
+        "rpm",
+        "budget_inr",
+        "token_budget",
+        "policy",
+        "ttl",
+        "threshold",
+        "shadow_pct",
+      ])
+        f.elements[name].value = cfg[name] ?? 0;
+      f.elements.routes.value = JSON.stringify(cfg.routes);
+      f.elements.blocked_topics.value = cfg.blocked_topics.join(", ");
+      $("prompts").elements.team.value = t.id;
+      $("keys").elements.team.value = t.id;
+      $("note").textContent =
+        "Editing team " + t.id + ". Save settings to apply changes.";
+      $("teams").scrollIntoView({ block: "center" });
+    }
+    function issued(team, key) {
+      vault.set(String(team), key);
+      lastIssued = key;
+      $("issued").hidden = false;
+      $("issuedText").value = key;
+      $("issuedFor").textContent = "New key · team " + team;
+      $("copyKey").textContent = "Copy key";
+      $("issuedText").type = "password";
+      setTeamKey(key);
+      $("teams").elements.team.value = team;
+      $("prompts").elements.team.value = team;
+      $("note").textContent =
+        "Team " +
+        team +
+        " is ready in Chat. Save the key before leaving this tab.";
+    }
+    $("revealKey").onclick = () => {
+      $("issuedText").type =
+        $("issuedText").type === "password" ? "text" : "password";
+    };
+    $("copyKey").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(lastIssued);
+        $("copyKey").textContent = "Copied";
+      } catch {
+        $("issuedText").type = "text";
+        $("issuedText").select();
+        $("note").textContent = "Press Ctrl+C to copy the selected key.";
+      }
+    };
+    $("chatTeam").onchange = () => {
+      const id = $("chatTeam").value;
+      setTeamKey(vault.get(id) || "");
+      if (id && !vault.has(id))
+        $("chatError").textContent =
+          "Paste the saved key for team " +
+          id +
+          " or issue a new one in Teams & keys.";
+    };
+    function teamPanel(teams) {
+      const pick = $("chatTeam");
+      pick.replaceChildren(
+        new Option("Manual key", ""),
+        ...teams.map(
+          (t) =>
+            new Option(
+              "Team " + t.id + (vault.has(String(t.id)) ? " · ready" : ""),
+              t.id,
+            ),
+        ),
+      );
+      pick.value =
+        [...vault].find(([id, key]) => key === $("teamKey").value)?.[0] || "";
+      table(
+        "configs",
+        teams.map((t) => {
+          let c = JSON.parse(t.config);
+          return {
+            team: t.id,
+            policy: c.policy,
+            rpm: c.rpm,
+            "budget ₹": c.budget_inr,
+            "token cap": c.token_budget,
+            "shadow %": c.shadow_pct || 0,
+            keys: t.key_count,
+          };
+        }),
+      );
+      $("configs")
+        .querySelectorAll("tr")
+        .forEach((row, i) => {
+          if (!i) {
+            row.append(el("th", "Manage"));
+            return;
+          }
+          const t = teams[i - 1],
+            cell = row.insertCell();
+          row.onclick = () => selectTeam(t);
+          row.style.cursor = "pointer";
+          function action(title, fn) {
+            const b = el("button", title);
+            b.className = "light";
+            b.disabled = busy;
+            b.onclick = async (e) => {
+              e.stopPropagation();
+              if (busy) return;
+              try {
+                await fn();
+              } catch (err) {
+                $("note").textContent = err.message;
+              }
+            };
+            cell.append(b);
+          }
+          action("Edit", () => selectTeam(t));
+          action("Issue key", async () => {
+            const r = await api("/key", { team: t.id });
+            issued(t.id, r.api_key);
+            await refresh(true);
+          });
+          for (const id of t.key_ids)
+            action("Revoke " + id, async () => {
+              if (
+                !confirm(
+                  "Revoke key " +
+                    id +
+                    " for team " +
+                    t.id +
+                    "? Apps using it will lose access.",
+                )
+              )
+                return;
+              await api("/revoke-id", { team: t.id, key_id: id });
+              forgetTeam(t.id);
+              $("note").textContent =
+                "Key revoked. Re-enter a valid key to resume.";
+              await refresh(true);
+            });
+        });
+    }
+    function forgetTeam(id) {
+      const old = vault.get(String(id));
+      vault.delete(String(id));
+      if (old === lastIssued) {
+        lastIssued = null;
+        $("issuedText").value = "";
+        $("issued").hidden = true;
+      }
+      setTeamKey("");
+    }
+    function showTraces() {
+      const filter = $("traceFilter").value.trim().toLowerCase();
+      const rows = latest.traces.filter((t) =>
+        JSON.stringify(t).toLowerCase().includes(filter),
+      );
+      table(
+        "traces",
+        rows.map((t) => ({
+          ...t,
+          time: new Date(t.ts * 1000).toLocaleTimeString(),
+          ms: t.ms.toFixed(2),
+        })),
+        [
+          "time",
+          "team",
+          "route",
+          "provider",
+          "status",
+          "tokens",
+          "inr",
+          "ms",
+          "hit",
+          "similarity",
+          "fallback",
+          "version",
+          "attempts",
+          "error",
+          "repair",
+          "redacted",
+          "id",
+        ],
+      );
+    }
+    $("traceFilter").oninput = () => {
+      if (latest) showTraces();
+    };
+    function bars(id, pairs) {
+      const root = $(id);
+      root.replaceChildren();
+      if (!pairs.length) {
+        root.textContent = "No requests yet";
+        return;
+      }
+      const max = Math.max(...pairs.map((x) => x[1]), 0.0000001);
+      for (const [label, value] of pairs) {
+        const line = el("div", "");
+        line.className = "line";
+        let bar = el("progress", "");
+        bar.max = max;
+        bar.value = value;
+        line.append(el("small", label), bar, el("small", value));
+        root.append(line);
+      }
+    }
+    function analytics(d) {
+      latest = d;
+      teamPanel(d.teams);
+      showTraces();
+      bars(
+        "volume",
+        Object.keys(d.providers).map((p) => [
+          p,
+          d.traces.filter((t) => t.provider === p && !t.hit && t.attempts)
+            .length,
+        ]),
+      );
+      bars(
+        "spendPlot",
+        d.teams.map((t) => ["Team " + t.id, Number(t.spent.toFixed(6))]),
+      );
+      table("cacheReport", [d.cache]);
+      table("guardReport", [d.guardrails]);
+      table("shadowReport", d.comparisons);
+      table(
+        "modelReport",
+        Object.entries(d.providers).map(([provider, model]) => ({
+          provider,
+          model,
+          mode: d.demo ? "Simulation" : "Live",
+          hooks: d.hooks ? "Enabled" : "Disabled",
+        })),
+      );
+    }
+    function formatReply(value) {
+      const box = el("p", "");
+      for (const chunk of value.split(
+        /(\x60\x60\x60[\s\S]*?\x60\x60\x60|\*\*[^*\n]+\*\*|\x60[^\x60\n]+\x60)/g,
+      )) {
+        if (chunk.startsWith("\x60\x60\x60") && chunk.length >= 6)
+          box.append(el("pre", chunk.slice(3, -3).replace(/^\w*\n/, "")));
+        else if (chunk.startsWith("**") && chunk.endsWith("**")) {
+          let bold = el("span", chunk.slice(2, -2));
+          bold.className = "bold";
+          box.append(bold);
+        } else if (chunk.startsWith("\x60") && chunk.endsWith("\x60"))
+          box.append(el("code", chunk.slice(1, -1)));
+        else box.append(document.createTextNode(chunk));
+      }
+      return box;
+    }
+  </script>
+</html>

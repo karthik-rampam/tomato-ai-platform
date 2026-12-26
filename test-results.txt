@@ -1,0 +1,26 @@
+Windows V2 | User-reported verify.py with corrected perf_counter timer, simulated providers
+MiniLM paraphrase, changed topic, team isolation, shadow sample, exclusions and key revocation passed
+Integration checks passed
+50 streams, elapsed seconds 0.328 p95 ms 129.669 p95 gateway overhead ms 12.731
+
+Earlier local checks before the Windows timer update
+Tomato V2 | Linux, Python 3.12, simulated upstreams
+
+Docker build and public deployment remain unverified.
+MiniLM paraphrase, changed topic, team isolation, shadow sample, exclusions and key revocation passed
+Integration checks passed
+50 streams, elapsed seconds 0.999 p95 ms 720.673 p95 gateway overhead ms 26.452
+Chat modes, cache, SSE, fallback, mock refund, traces, narrow layout and invalid key passed
+Dashboard, team, prompts, eval and disabled hooks passed
+Team selection, rich text, shadow report and cache analytics passed
+PASS both evaluation hooks
+PASS demo auto answered by gemini
+PASS demo gemini answered by groq
+PASS demo groq answered by gemini
+PASS blocked topic. One test team was created. Revoke it in Teams & keys when finished.
+PASS gemini chat 16 tokens 379bfb6cf98143e1b510ff907e341fd4
+PASS gemini stream 16 tokens f826bac0142b42e88ae528fe77b8cdb2
+PASS groq chat 16 tokens 65c6957ba4ad40cd8da66cf1e352920a
+PASS groq stream 16 tokens b3a6753b2dcc4c69a773d0693f0f2c6a
+Offline adapter tests passed, including fallback rejection
+MCP aggregation passed
