@@ -17,9 +17,18 @@ def top_spender_yesterday() -> dict[str, object]:
         hour=0, minute=0, second=0, microsecond=0
     )
     start = end - timedelta(days=1)
-    db = sqlite3.connect("file:" + os.getenv("DB", "tomato.db") + "?mode=ro", uri=True)
+    pg = os.getenv("TOMATO_STORAGE") == "postgres"
+    if pg:
+        from postgres_store import Postgres
+    db = Postgres() if pg else sqlite3.connect("file:" + os.getenv("DB", "tomato.db") + "?mode=ro", uri=True)
     try:
         row = db.execute(
+            """select team, sum(inr) from (
+                select (data::jsonb->>'team')::bigint as team,
+                       (data::jsonb->>'inr')::double precision as inr,
+                       (data::jsonb->>'ts')::double precision as ts from traces
+            ) t where ts>=? and ts<? and team is not null
+            group by team order by sum(inr) desc,team limit 1""" if pg else
             """select json_extract(data,'$.team') as team,sum(json_extract(data,'$.inr')) as inr from traces where json_extract(data,'$.ts')>=? and json_extract(data,'$.ts')<? and json_extract(data,'$.team') is not null group by team order by inr desc,team limit 1""",
             (start.timestamp(), end.timestamp()),
         ).fetchone()

@@ -20,7 +20,7 @@ async def refund(key, num):
 async def resolve(d, team, key, num):
     require(num in (101, 102))
     d.execute(
-        "insert or ignore into orders values(?,?,?)",
+        "insert into orders values(?,?,?) on conflict(team,num) do nothing",
         (team, num, "eligible" if num == 101 else "expired"),
     )
     messages = [

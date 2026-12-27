@@ -154,7 +154,7 @@ async def api(r):
     require(r.method == "POST")
     a = await r.json() if r.can_read_body else {}
     if path == "/api/eval/team" and test or path == "/admin/team":
-        team = db.execute("insert into teams(config) values(?)", (config(a),)).lastrowid
+        team = db.execute("insert into teams(config) values(?) returning id", (config(a),)).fetchone()[0]
         key = issue(db, team)
         return web.json_response(
             dict(api_key=key) if test else dict(team=team, api_key=key)
@@ -202,7 +202,7 @@ async def api(r):
             ).fetchone()
         )
         db.execute(
-            "update prompts set live=(v=?) where team=? and name=?",
+            "update prompts set live=case when v=? then 1 else 0 end where team=? and name=?",
             (a["version"], team, a["name"]),
         )
     elif path == "/admin/run":
@@ -218,9 +218,9 @@ async def api(r):
         return web.json_response(
             dict(
                 job=db.execute(
-                    "insert into jobs(team,status,data) values(?,'queued',?)",
+                    "insert into jobs(team,status,data) values(?,'queued',?) returning id",
                     (team, json.dumps(clean(a))),
-                ).lastrowid
+                ).fetchone()[0]
             )
         )
     else:

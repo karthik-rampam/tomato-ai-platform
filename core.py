@@ -23,6 +23,12 @@ base = "http://127.0.0.1:8080"
 
 
 def connection():
+    backend = env("TOMATO_STORAGE", "sqlite")
+    if backend == "postgres":
+        from postgres_store import Postgres
+        return Postgres()
+    if backend != "sqlite":
+        raise ValueError("Unknown TOMATO_STORAGE")
     d = sqlite3.connect(env("DB", "tomato.db"), isolation_level=None)
     d.row_factory = sqlite3.Row
     d.execute("pragma synchronous=normal")

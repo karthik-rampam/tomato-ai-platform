@@ -1,5 +1,6 @@
 import asyncio
 import time
+import os
 
 import aiohttp
 
@@ -20,16 +21,22 @@ def trace(q):
 
 async def evaluate():
     d = connection()
-    d.execute("update jobs set status='interrupted' where status='running'")
+    pg = os.getenv("TOMATO_STORAGE") == "postgres"
+    if not pg:
+        d.execute("update jobs set status='interrupted' where status='running'")
     async with aiohttp.ClientSession() as client:
         while True:
             job = d.execute(
                 "select * from jobs where status='queued' order by id limit 1"
             ).fetchone()
             if not job:
-                await asyncio.sleep(0.2)
+                await asyncio.sleep(3 if pg else 0.2)
                 continue
-            d.execute("update jobs set status='running' where id=?", (job["id"],))
+            if not d.execute(
+                "update jobs set status='running' where id=? and status='queued' returning id",
+                (job["id"],),
+            ).fetchone():
+                continue
             a = json.loads(job["data"])
             key = issue(d, job["team"])
             results = []
