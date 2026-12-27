@@ -1,16 +1,68 @@
-# Tomato AI Platform V2 · Gemini + Groq
+# Tomato AI Platform
 
-A team-scoped, OpenAI-compatible gateway with routing, failover, local MiniLM caching, prompt evaluation and a tool-calling refund agent.
+[Live gateway](https://tomato-ai-platform-liard.vercel.app/) · [Read-only demo](https://tomato-ai-platform-liard.vercel.app/demo) · [Architecture and data model](ARCHITECTURE.md) · [Environment example](.env.example)
+
+Tomato gives product teams one OpenAI-compatible chat endpoint for Gemini and Groq. It routes requests, tracks usage and applies team policies. A mock refund agent demonstrates tool calls through the same gateway.
+
+## Reviewer access
+
+| Task | How to test |
+|---|---|
+| Explore without a login | Click **View demo dashboard** on the live site or open [/demo](https://tomato-ai-platform-liard.vercel.app/demo). Expand the fallback and cache traces. All figures on this page are fictional examples. |
+| Verify the live API | With evaluation hooks enabled, run the command below from the repository after installing dependencies. No admin login is needed. |
+| Test a real refund workflow | Obtain a team key from the evaluation endpoint as shown under HTTP contract. Use Chat with that key, or POST to /api/refund with a bearer team key and JSON containing order_id 101, then 102, then 101. |
+| Inspect full administrative controls | Run the local simulation below. Use the generated session admin key to connect and create a team. There is no shared production admin password. |
+
+```sh
+python submission_check.py https://tomato-ai-platform-liard.vercel.app
+```
+
+This creates a temporary team and sends live calls. It checks both hooks, auto routing, both forced failovers, usage and a blocked topic. It can consume quota. The operator should revoke the temporary key after the test. For an offline UI and access check after dependency installation, run `python check_demo.py`.
+
+## Feature status
+
+These are scoped observations from development and deployment checks. Live results depend on provider availability and quotas.
+
+| Area | Evidence and scope |
+|---|---|
+| Chat, streaming and tools | Both providers passed local live chat and streaming checks. Tool-call streams were exercised in simulation. |
+| Routing and resilience | Hosted auto and both forced fallback directions passed. Retry, breaker recovery and timeout cases ran locally in simulation. |
+| Limits and accounting | Local tests exercised RPM, token and rupee budgets. Team usage and traces persisted in Neon after a redeployment. |
+| Semantic cache | Local paraphrase, TTL, negation and team-isolation tests. Hosted simulation showed a cache hit. Cache entries remain in memory. |
+| Guardrails | Local redaction including Hindi digits, blocked topics and schema repair. Hosted live blocked-topic check passed. |
+| Prompt registry | Local version comparison across two providers and simulated promotion. Recheck jobs after deployment changes. |
+| Observability and agent | Hosted request traces and repeated refund handling observed. Local orders 101, 102, 101 covered eligible, expired and repeated requests. |
+| Extras | Shadow comparison observed. A/B assignment tested in simulation. MCP aggregation tested locally. Performance numbers below use simulated providers. |
+
+## Deployment and configuration
+
+Python 3.12 runs in the root Dockerfile on Vercel's Container preset. Use the project root and port 8080. The browser calls the same origin. Only expose the gateway. Do not publish a database URL, admin key, team key or provider secret.
+
+1. Set Production variables HOST=0.0.0.0, PORT=8080, DEMO=0 and TOMATO_STORAGE=postgres. Set ADMIN_KEY, GEMINI_API_KEY and GROQ_API_KEY privately. TIMEOUT=30 is the hosted socket read timeout in seconds.
+2. Connect Neon and supply its pooled DATABASE_URL. POSTGRES_URL is a fallback. The process initializes tables on startup. Existing SQLite records are not imported. For local SQLite, omit TOMATO_STORAGE and set DB to a writable file if needed.
+3. Enable EVAL_HOOKS=1 only for the controlled assessment period. Anyone can then provision a team and consume quota. Monitor usage and disable the hooks afterward. The static demo remains available with hooks disabled.
+4. Redeploy after changing configuration. Check the public demo in a private window, confirm /admin rejects unauthenticated access, and verify a team's usage and traces survive a redeployment.
+
+The file .env.example documents names and defaults. Python reads the process environment directly. Export values in your shell or configure the host. Never commit populated environment files.
+
+## AI usage log
+
+| Work | Assistance and verification |
+|---|---|
+| Design and implementation | ChatGPT and Codex helped interpret the brief, design the services and generate substantial Python, HTML, test and configuration code. |
+| Debugging and deployment | AI assisted with PowerShell, provider errors, Vercel configuration and the Neon adapter. The project owner ran local and hosted checks and inspected dashboard and SQL results. |
+| Submission preparation | AI drafted the documentation, public sample dashboard and boundary checks. The owner is responsible for reviewing the changes and explaining the implementation. |
+
 
 ## Browser chat
 
-On Windows with Python 3.12, extract the ZIP and double-click **Start-Tomato.bat**. On other platforms, install requirements, run `python encoder_setup.py` and then run `python dashboard.py`. Choose simulation or live, connect with the session admin key, create a team and open **Chat**. A new team key is filled in automatically. For an existing team, supply its key in the tab. No provider credentials are sent by the browser.
+On Windows with Python 3.12, follow the setup commands below for a Git checkout or double-click **Start-Tomato.bat**. On other platforms, install requirements, run `python encoder_setup.py` and then run `python dashboard.py`. Choose simulation or live, connect with the session admin key, create a team and open **Chat**. A new team key is filled in automatically. For an existing team, supply its key in the tab. No provider credentials are sent by the browser.
 
 Gemini, Groq and Auto maintain separate in-memory conversations. The browser sends up to ten previous exchanges to /v1/chat/completions. Streaming bypasses cache. New chat resets the selected thread. Changing the key clears all threads. Refund Agent uses POST /api/refund with team bearer authorization and JSON {"order_id":101} or {"order_id":102}. Each tool round calls the gateway. The response includes the final mock state, provider sequence, usage, fallback flag and trace IDs. The displayed time is browser elapsed time. No real money moves.
 
 **Windows users** — start with [START-HERE.txt](START-HERE.txt) for the guided demo, hidden key prompts, provider checks, agent commands and troubleshooting. Neither an OpenAI account nor an OpenAI API key is needed. The OpenAI-compatible URL paths belong to Google and Groq.
 
-A single-host Python 3.12 implementation of a team-scoped Chat Completions gateway. Demo mode runs two deterministic HTTP simulators. Live mode calls Gemini and Groq. The simulators prove protocol and orchestration behavior. Local live acceptance passed for Gemini and Groq, including automatic routing, bidirectional fallback, evaluation hooks and blocked topics. Estimated prices are illustrative. Docker builds and hosted deployment remain unverified.
+A single-host Python 3.12 implementation of a team-scoped Chat Completions gateway. Demo mode runs two deterministic HTTP simulators. Live mode calls Gemini and Groq. The simulators prove protocol and orchestration behavior. Local live acceptance passed for Gemini and Groq, including automatic routing, bidirectional fallback, evaluation hooks and blocked topics. Estimated prices are illustrative. The hosted version uses the container and Neon configuration above.
 
 ## Start locally
 
@@ -86,14 +138,14 @@ Admin routes take Authorization: Bearer with ADMIN_KEY. GET /admin returns the d
 
 ### How the system behaves
 
-* The gateway owns port 8080. It forwards management calls to the control service on loopback 8081. The eval process consumes persisted jobs. The trace process consumes a bounded 10,000-event multiprocessing queue. A simulator on loopback 8082 runs only in demo mode. SQLite WAL stores configuration, balances, jobs, mock orders and traces. Only the gateway should be exposed.
+* The gateway owns port 8080. It forwards management calls to the control service on loopback 8081. The eval process consumes persisted jobs. The trace process consumes a bounded 10,000-event multiprocessing queue. A simulator on loopback 8082 runs only in demo mode. Neon PostgreSQL or local SQLite WAL stores configuration, balances, jobs, mock orders and traces. Only the gateway should be exposed.
 * The hot path authenticates, checks a per-key rolling 60-second window, resolves prompts, enforces policy, checks cache and reserves funds before provider I/O. It settles usage before queuing metadata with put_nowait. Trace storage is asynchronous and can lose events on saturation or process loss. The ledger is authoritative. Dashboard metrics summarize the latest 10,000 traces. The 100 newest are listed. Team balances are cumulative.
 * Three consecutive retryable attempt failures open the provider circuit for 15 seconds. One probe is admitted after cooldown. Success resets the breaker and a failed probe reopens it. A provider gets at most two attempts separated by 80 ms. Timeout, 429 and server errors trigger failover. Chaos skips only the specified provider without poisoning global state. After SSE begins an interruption terminates the stream with an error to avoid concatenating answers.
 * Budget holds use serialized input bytes plus framing allowance and an output cap. Small budgets may reject early. Concurrent holds live in the single gateway event loop. Settlement uses reported prompt, completion and total tokens, including repair calls. A cache hit costs zero. A timeout or truncated stream with no provider usage cannot be reconciled locally. Byte estimates do not guarantee exact limits for multimodal inputs. Limits are lifetime caps until raised.
 * Email, phone, Aadhaar and PAN patterns are replaced recursively before forwarding. Unicode decimal matching covers Hindi digits. Traces omit payloads and keys. Blocked topics are case-insensitive literal substrings. These rules can miss obfuscation and are not full PII detection. JSON Schema uses response_format.type=json_schema and json_schema.schema. Ordinary text responses get one repair attempt then 422. Schema streams, schema plus tools and reference schemas are unsupported.
 * MiniLM runs on CPU in one executor thread. The tokenizer and quantized ONNX model produce mean-pooled, L2-normalized 384-dimensional vectors. Each bounded in-memory bucket holds up to 64 entries and uses cosine similarity. Routing, team, configuration and protected terms partition the cache. Literal-only guards cover negation, unsupported characters and several context-sensitive terms. Very short delivery questions normalize shipping to delivery. Only English paraphrases preserving conservative content anchors are candidates. This favors precision at the expense of recall. A score is not a correctness guarantee. Tools, streams, structured output, redacted data, multi-turn requests and certain dynamic terms bypass the cache. Default threshold 0.95, TTL 300 seconds. Saved tokens estimate avoided usage from the previous answer.
 * Shadow traffic defaults off. Set shadow_pct on a team to 1–100 to sample eligible single-turn uncached text. A bounded set of eight asynchronous tasks shares the event loop. A candidate gets one attempt without fallback or tools, consuming the key RPM and team budget. The comparison report retains only request IDs and metrics, including normalized text equality, estimated prices, latency and candidate status. It does not assess accuracy. Full capacity skips sampling. Live sampling sends data to another provider. The dashboard trace metrics cover primary calls. The ledger includes candidate costs too. MCP sums primary traces only.
-* At 10× traffic the single SQLite writer, synchronous DB calls and shared file will cause contention. Rate windows and reservations are process-local. Before adding replicas move reservations and RPM to atomic shared operations, balances to a transactional database, traces to a durable broker and separate store, and cache vectors to tenant-filtered storage. Add retention, worker supervision, production authentication, schema resource limits and TLS. Do not run multiple gateways on a shared DB.
+* At 10× traffic synchronous database calls and local SQLite write serialization can cause contention. Rate windows and reservations are process-local. Before adding replicas move reservations and RPM to atomic shared operations, balance checks to atomic transactions, traces to a durable broker and separate store, and cache vectors to tenant-filtered storage. Add retention, worker supervision, production authentication, schema resource limits and TLS. Do not run multiple gateways on a shared DB.
 
 ### Verification and measured performance
 
@@ -123,26 +175,6 @@ docker run --rm -p 127.0.0.1:8080:8080 -v tomato-data:/data -e ADMIN_KEY -e DEMO
 
 For live use remove DEMO and supply both provider secrets. Put the gateway behind HTTPS and restrict /admin and evaluation routes. To run the agent in a running container use docker exec with TEAM_KEY passed via environment. The agent requires access to the same mock DB. No public repository or hosted instance is created by these commands.
 
-## Architecture
-
-~~~mermaid
-flowchart TD
- Agent[Refund agent] --> Gateway
- Chat[Browser chat] --> Gateway
- Admin[Admin UI] --> Control[Control service]
- Control --> DB[(SQLite WAL)]
- Eval[Evaluation worker] --> Gateway
- Gateway --> DB
- Gateway --> Cache[Local MiniLM cache]
- Gateway --> Providers[Gemini and Groq]
- Gateway --> Queue[Bounded event queue]
- Queue --> Writer[Trace writer]
- Writer --> DB
- Gateway -. Sample .-> Shadow[Shadow task]
- Shadow --> Providers
- Shadow --> Queue
-~~~
-
 ## Model attribution
 
-The local package includes unmodified tokenizer.json and onnx/model_quint8_avx2.onnx from [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41), released under Apache 2.0. See MINILM-LICENSE.txt. Git checkouts and Docker builds use encoder_setup.py to retrieve and verify the same assets. Target Python 3.12 on x86-64 with AVX2.
+The encoder setup retrieves tokenizer.json and onnx/model_quint8_avx2.onnx from [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41), released under Apache 2.0. See MINILM-LICENSE.txt. Git checkouts and Docker builds use encoder_setup.py to retrieve and verify the same assets. Target Python 3.12 on x86-64 with AVX2.

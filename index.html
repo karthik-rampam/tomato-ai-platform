@@ -339,9 +339,11 @@
     #issued[hidden] {
       display: none;
     }
+    .demo-link {color:white; background:#bb3827; text-decoration:none; border-radius:9px; padding:12px 16px; font-weight:600}
+    .demo-link:hover {background:#952818}
   </style>
   <header>
-    <strong>Tomato</strong><span id="mode">Platform operations</span
+    <strong>Tomato</strong><a class="demo-link" href="/demo">View demo dashboard</a><span id="mode">Platform operations</span
     ><input
       id="secret"
       type="password"
@@ -351,7 +353,7 @@
   </header>
   <main>
     <nav></nav>
-    <output id="note">Enter your admin key to load the dashboard.</output>
+    <output id="note">Reviewers can open the read-only demo above without a key. Administrators can connect with their private key.</output>
     <section>
       <h1>Overview</h1>
       <p>

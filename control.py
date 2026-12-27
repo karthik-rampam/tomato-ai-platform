@@ -135,6 +135,13 @@ def report():
 
 async def api(r):
     path = r.path
+    if path == "/demo":
+        if r.method not in ("GET", "HEAD"):
+            raise web.HTTPMethodNotAllowed(r.method, ["GET", "HEAD"])
+        return web.Response(
+            text=Path(__file__).with_name("demo.html").read_text(encoding="utf-8"),
+            content_type="text/html",
+        )
     if path == "/":
         return web.Response(
             text=Path("index.html").read_text(encoding="utf-8"),

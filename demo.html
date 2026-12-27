@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tomato · Read-only demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f1;color:#172e27;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:0 5% 60px}
+header,summary,.row{display:flex;align-items:center;gap:14px}
+header{padding:22px 0;border-bottom:1px solid #d6ded7;justify-content:space-between}
+header b{font-size:23px;letter-spacing:-1px}
+header b:before{content:"";display:inline-block;width:19px;height:18px;border-radius:50%;background:#da4332;margin-right:8px}
+a{color:#185744;font-weight:600}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px;margin:4px 0}
+h2{font-size:21px;margin:26px 0 12px}
+p{color:#485e55;margin:0 0 18px}
+small{display:block;color:#456357;font-weight:650;letter-spacing:1px;text-transform:uppercase;font-size:12px}
+main>small{margin-top:32px;color:#a03523}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+article,section{background:white;border:1px solid #dae1da;border-radius:15px;overflow:hidden}
+article{padding:18px}
+article b{display:block;font-size:26px;margin-top:5px;font-variant-numeric:tabular-nums}
+article:first-child{background:#153f34;color:white}
+article:first-child small{color:#cee3da}
+details+details{border-top:1px solid #e1e7e1}
+summary{cursor:pointer;padding:16px 20px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover,details[open] summary{background:#eef4ec}
+summary:after{content:"+";font-size:20px}
+details[open] summary:after{content:"−"}
+summary b{flex:1}
+summary span{font-size:13px;color:#466358}
+em{background:#dcf3e6;color:#1a6242;border-radius:20px;font:600 13px system-ui;padding:5px 11px}
+.warn{color:#942f24;background:#fde9df}
+details p{padding:14px 20px 0}
+.row{padding:14px 20px;flex-wrap:wrap}
+.row b{min-width:100px}
+meter{flex:1;min-width:90px;height:18px;accent-color:#267d61}
+footer{margin-top:28px;color:#52645c}
+@media(max-width:660px){.grid{grid-template-columns:repeat(2,1fr)}article{padding:12px}article b{font-size:21px}summary{flex-wrap:wrap;padding:13px;gap:8px}summary span{order:4;width:100%}header a{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>Tomato</b><a href="/">Back to live gateway</a></header>
+<small>Read-only demo · Sample data</small>
+<h1>Gateway overview</h1>
+<p>Explore a fictional support team's requests. This page uses no live records, API keys or provider calls.</p>
+<div class="grid">
+<article><small>Requests</small><b>4</b></article>
+<article><small>Cache hits</small><b>1 of 2</b></article>
+<article><small>Fallbacks</small><b>1</b></article>
+<article><small>Est. spend</small><b>₹0.0053</b></article>
+</div>
+<h2>Request traces</h2>
+<p>Open a request to inspect its routing decision.</p>
+<section>
+<details open><summary><b>Delivery fee?</b><span>Gemini · 640 ms</span><em>200 · Miss</em></summary>
+<p>The cheapest policy selected Gemini. The cache had no matching answer. The gateway stored the response for this team for 300 seconds. Estimated cost ₹0.0020.</p></details>
+<details><summary><b>Shipping price?</b><span>Cache · 24 ms</span><em>200 · Hit</em></summary>
+<p>MiniLM found a similarity of 0.983, above the team's 0.95 threshold. The wording passed the context checks. The cached response used zero additional provider tokens.</p></details>
+<details><summary><b>Refund lookup</b><span>Gemini → Groq · 1,240 ms</span><em>200 · Fallback</em></summary>
+<p>Tool requests bypass the cache. After two simulated 503 responses from Gemini, Groq returned a lookup call for mock order 102. The application found the order had expired. Estimated cost ₹0.0033.</p></details>
+<details><summary><b>Blocked topic</b><span>Policy · 1 ms</span><em class="warn">403 · Blocked</em></summary>
+<p>The team's gambling rule stopped the request before any provider call. No tokens were billed.</p></details>
+</section>
+<h2>Prompt comparison</h2>
+<p>Illustrative accuracy on two labelled refund cases per model. Version 2 specifies when to approve a claim.</p>
+<section>
+<div class="row"><b>Gemini · v1</b><meter aria-label="Gemini v1 accuracy" value="0" max="2"></meter>0 / 2</div>
+<div class="row"><b>Gemini · v2</b><meter aria-label="Gemini v2 accuracy" value="1" max="2"></meter>1 / 2</div>
+<div class="row"><b>Groq · v1</b><meter aria-label="Groq v1 accuracy" value="0" max="2"></meter>0 / 2</div>
+<div class="row"><b>Groq · v2</b><meter aria-label="Groq v2 accuracy" value="2" max="2"></meter>2 / 2</div>
+</section>
+<footer>For live API checks, see the <a href="https://github.com/karthik-rampam/tomato-ai-platform#reviewer-access">reviewer instructions</a>. Only administrators can change team settings.</footer>
+</main></body></html>

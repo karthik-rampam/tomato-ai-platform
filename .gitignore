@@ -9,3 +9,5 @@ encoder/
 
 gateway_backup.py
 gateway_v2.py
+
+!.env.example
